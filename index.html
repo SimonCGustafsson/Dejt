@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;min-height:100vh}</style>
+<title>Dejtlappen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Karla:wght@400;600&display=swap">
+<style>
+/* Layout: one ruled notebook note, centred, one question at a time */
+:root{--desk:#c9dccf;--paper:#fffdf6;--ink:#1d2f6f;--rule:#c7d6ee;--margin:#d9556a;--mark:#ffe27a;
+--hand:"Caveat",cursive;--body:"Karla",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--desk:#13201c;--paper:#1d2433;--ink:#e6ecff;--rule:#333f5c;--margin:#e8768a;--mark:#6b5a12;color-scheme:dark}}
+:root[data-theme="dark"]{--desk:#13201c;--paper:#1d2433;--ink:#e6ecff;--rule:#333f5c;--margin:#e8768a;--mark:#6b5a12;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--desk);color:var(--ink);font:17px/1.5 var(--body);padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:520px;margin:0 auto;background:var(--paper) repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);padding:32px 24px 32px 48px;position:relative;box-shadow:0 12px 30px rgb(0 0 0/.18);min-height:480px}
+main::before{content:"";position:absolute;top:0;bottom:0;left:32px;width:2px;background:var(--margin)}
+h1{font:700 2.6rem/1.1 var(--hand);margin:0 0 16px;text-wrap:balance}
+h1:focus{outline:none}
+p{margin:0 0 16px}
+.opts{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:32px}
+button[aria-pressed="true"]{background:var(--mark)}
+.q{font:700 2rem/1.25 var(--hand);min-height:5em;text-wrap:balance}
+button{font:700 1.5rem/1.2 var(--hand);color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:3px;padding:8px 18px;cursor:pointer;text-align:left}
+button:hover{background:var(--mark)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--margin);outline-offset:2px}
+button.link{font:400 .95rem var(--body);border:0;background:none;text-decoration:underline;padding:4px 0;margin-top:20px}
+textarea{width:100%;font:1rem/1.5 var(--body);color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:3px;padding:10px;margin-bottom:12px;resize:vertical}
+/* Enfärgad beige bakgrund och centrerad text, samma i ljust och mörkt läge */
+:root:root:root{--desk:#efe4d0;--paper:#efe4d0;--ink:#1d2f6f;--margin:#a8394e;--mark:#ffe27a;color-scheme:light}
+main{background:var(--paper);box-shadow:none;padding:32px 0;text-align:center}
+main::before{display:none}
+.opts{justify-content:center}
+</style>
+<main>
+<h1>Dejtfrågor</h1>
+<p>Välj en sort. Tryck igen för en ny fråga.</p>
+<div class="opts">
+<button type="button" data-k="djup" aria-pressed="false">Djupa 🌊</button>
+<button type="button" data-k="rolig" aria-pressed="false">Roliga 😂</button>
+<button type="button" data-k="flort" aria-pressed="false">Flörtiga 😉</button>
+</div>
+<p class="q" id="fraga" aria-live="polite">Din fråga dyker upp här.</p>
+</main>
+<script>
+// Lägg till eller ändra frågor här.
+const Q = {
+ djup:["Vad är du mest stolt över just nu?","Vilket minne skulle du vilja uppleva en gång till?","Vad har du ändrat åsikt om på senare år?","När känner du dig mest som dig själv?","Vem har påverkat dig mest, och hur?","Vad drömmer du om men säger sällan högt?","Vad betyder trygghet för dig?","Vad önskar du att fler frågade dig om?","Hur ser en riktigt bra vardag ut för dig?","Vad har varit svårare än du trodde att vara vuxen?"],
+ rolig:["Vilken är din mest onödiga talang?","Om du var en maträtt, vilken skulle du vara?","Vad är det pinsammaste du lyssnar på?","Hur länge skulle du överleva en zombieapokalyps?","Vilket djur tror du att du skulle vinna över i en kamp?","Vad är din konstigaste matkombination?","Vilken lag skulle du införa för en dag?","Vilken låt kör du på karaoke?","Vad har du googlat som du inte vill förklara?","Ananas på pizza? Försvara ditt svar."],
+ flort:["Vad lade du först märke till hos mig?","Hur ser din drömdejt ut?","Vad gör någon attraktiv, förutom utseendet?","Vad är det gulligaste någon kan göra för dig?","Vad var ditt första intryck av mig?","Vilken komplimang glömmer du aldrig?","Tror du på kärlek vid första ögonkastet?","Vad får dig att rodna?","Om vi ses igen, vad hittar vi på?","Vilken låt skulle passa den här kvällen?"]
+};
+const left = {};
+let last = "";
+const out = document.getElementById("fraga");
+const buttons = document.querySelectorAll("[data-k]");
+buttons.forEach(b => b.onclick = () => {
+  const k = b.dataset.k;
+  // Alla frågor i en sort visas innan någon upprepas.
+  if(!left[k] || !left[k].length) left[k] = Q[k].filter(q => q !== last);
+  last = left[k].splice(Math.floor(Math.random()*left[k].length), 1)[0];
+  out.textContent = last;
+  buttons.forEach(x => x.setAttribute("aria-pressed", x === b));
+});
+</script>
